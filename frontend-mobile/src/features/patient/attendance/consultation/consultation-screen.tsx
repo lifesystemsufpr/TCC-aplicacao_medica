@@ -183,7 +183,7 @@ function NewConsultation() {
             />
             <FieldRow>
               <DateInput
-                label="Data do registro"
+                label="Data da consulta"
                 values={form.date}
                 onChange={(date) => setForm({ ...form, date })}
               />
