@@ -36,7 +36,7 @@ export function ConsultationDetails({ item }: { item: Consultation }) {
   const [date, time] = item.dataHora.split("T");
   return (
     <>
-      <SummaryRow label="Data do registro" value={formatDate(date)} />
+      <SummaryRow label="Data da consulta" value={formatDate(date)} />
       <SummaryRow label="Horário" value={time ? time.slice(0, 5) : "—"} />
       <TextBlock
         label="Observação"
@@ -50,7 +50,7 @@ export function CytologyDetails({ item }: { item: Cytology }) {
   return (
     <>
       <SummaryRow
-        label="Data do registro"
+        label="Data do exame"
         value={formatDate(item.dataRegistro)}
       />
       <SummaryRow
@@ -66,7 +66,7 @@ export function PcrDetails({ item }: { item: Pcr }) {
   return (
     <>
       <SummaryRow
-        label="Data do registro"
+        label="Data do exame"
         value={formatDate(item.dataRegistro)}
       />
       <SummaryRow
@@ -93,7 +93,7 @@ export function ColposcopyDetails({ item }: { item: Colposcopy }) {
   return (
     <>
       <SummaryRow
-        label="Data do registro"
+        label="Data da colposcopia"
         value={formatDate(item.dataRegistro)}
       />
       <SummaryRow label="Estrogenização" value={yesNo(item.estrogenizacao)} />
@@ -136,7 +136,7 @@ export function ProcedureDetails({ item }: { item: Procedure }) {
   return (
     <>
       <SummaryRow
-        label="Data do registro"
+        label="Data do procedimento"
         value={formatDate(item.dataRegistro)}
       />
       <SummaryRow label="Tipo" value={label(procedureLabels, item.tipo)} />

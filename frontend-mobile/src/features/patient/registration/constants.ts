@@ -3,9 +3,9 @@ import type { PatientForm, SmokingStatus } from "./types";
 export const stepTitles = [
   "Dados pessoais",
   "Gineco-obstétricos",
-  "Dados sexuais",
+  "Saúde sexual",
   "Histórico de IST",
-  "Hábitos",
+  "Tabagismo",
   "Conferir e cadastrar",
 ];
 

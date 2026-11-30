@@ -36,7 +36,7 @@ export function ReviewStep({ form, onEdit }: ReviewStepProps) {
   return (
     <View style={styles.review}>
       <ReviewBlock
-        title="Pessoais"
+        title="Dados pessoais"
         value={`${form.name.trim()} · ${birthDate} · ${age ?? "—"} anos`}
         detail={`PRT ${form.record} · ${form.status.toLowerCase()}`}
         onEdit={() => onEdit(1)}
@@ -52,13 +52,13 @@ export function ReviewStep({ form, onEdit }: ReviewStepProps) {
         onEdit={() => onEdit(2)}
       />
       <ReviewBlock
-        title="Sexuais"
+        title="Saúde sexual"
         value={`Sexarca ${form.sexarche} anos · VVS ${yesNo(form.vvs)}`}
         detail={`${form.partners} parceiros · MAC ${form.contraception.toLowerCase()}`}
         onEdit={() => onEdit(3)}
       />
       <ReviewBlock
-        title="IST"
+        title="Histórico de IST"
         value={form.ists.join(" · ")}
         detail={
           form.ists.includes("HPV")
@@ -68,7 +68,7 @@ export function ReviewStep({ form, onEdit }: ReviewStepProps) {
         onEdit={() => onEdit(4)}
       />
       <ReviewBlock
-        title="Hábitos"
+        title="Tabagismo"
         value={smokingLabels[form.smoking]}
         detail={smokingDetail(form)}
         onEdit={() => onEdit(5)}

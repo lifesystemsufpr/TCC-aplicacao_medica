@@ -1,7 +1,8 @@
 import { getToken } from "@/features/auth/auth-session";
 import { apiFetch } from "@/features/auth/services/auth-api";
 
-// Respostas de /api/dashboard (indicadores do dashboard mobile).
+// Respostas de /api/dashboard (indicadores do dashboard mobile) e do perfil
+// do usuário logado, mostrado no cabeçalho.
 export type AttendedResponse = { hoje: number; semana: number; mes: number };
 
 export type StatusCountsResponse = {
@@ -33,6 +34,14 @@ async function getJson<T>(path: string, error: string): Promise<T> {
   if (!response.ok) throw new Error(error);
   return (await response.json()) as T;
 }
+
+export type ProfileResponse = { nome: string; crm: string };
+
+export const fetchProfile = () =>
+  getJson<ProfileResponse>(
+    "/api/perfil",
+    "Não foi possível carregar o perfil.",
+  );
 
 export const fetchTotalPatients = async () =>
   (

@@ -8,12 +8,12 @@ export const recordTabs: { id: RecordTab; label: string }[] = [
   { id: "visits", label: "Atendimentos" },
 ];
 
-// Blocos do histórico clínico, na ordem do cadastro.
+// Blocos do histórico clínico, na ordem do cadastro (mesmos nomes da web).
 export const sectionLabels: Record<DataTab, string> = {
-  personal: "Identificação",
-  obstetric: "Gineco-obstétrico",
-  sexual: "Vida sexual",
-  ist: "IST",
+  personal: "Dados pessoais",
+  obstetric: "Gineco-obstétricos",
+  sexual: "Saúde sexual",
+  ist: "Histórico de IST",
   habits: "Tabagismo",
 };
 
