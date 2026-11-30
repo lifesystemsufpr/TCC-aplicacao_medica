@@ -27,7 +27,7 @@ export function HistoryTab({ record, onEdit }: HistoryTabProps) {
 
   return (
     <>
-      <InfoCard title="Identificação" onEdit={() => onEdit("personal")}>
+      <InfoCard title="Dados pessoais" onEdit={() => onEdit("personal")}>
         <InfoField label="Nome completo" value={form.name} full />
         <InfoField label="Nascimento" value={formatBirthDateShort(record)} />
         <InfoField label="Idade" value={`${record.age} anos`} />
@@ -41,7 +41,7 @@ export function HistoryTab({ record, onEdit }: HistoryTabProps) {
       </InfoCard>
 
       <InfoCard
-        title="Gineco-obstétrico"
+        title="Gineco-obstétricos"
         onEdit={() => onEdit("obstetric")}
         editLabel={missing.obstetric ? "Preencher" : "Editar"}
       >
@@ -66,7 +66,7 @@ export function HistoryTab({ record, onEdit }: HistoryTabProps) {
       </InfoCard>
 
       <InfoCard
-        title="Vida sexual"
+        title="Saúde sexual"
         onEdit={() => onEdit("sexual")}
         editLabel={missing.sexual ? "Preencher" : "Editar"}
       >
@@ -87,7 +87,7 @@ export function HistoryTab({ record, onEdit }: HistoryTabProps) {
       </InfoCard>
 
       <InfoCard
-        title="IST"
+        title="Histórico de IST"
         onEdit={() => onEdit("ist")}
         editLabel={missing.ist ? "Preencher" : "Editar"}
       >
