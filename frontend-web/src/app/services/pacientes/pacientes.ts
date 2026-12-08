@@ -18,6 +18,8 @@ import {
 } from '../../shared';
 import { catchError, map, Observable, throwError } from 'rxjs';
 
+export type CampoOrdenacaoPaciente = 'nome' | 'prontuario' | 'dataNascimento' | 'status' | 'ultimaConsulta';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -41,9 +43,10 @@ export class PacientesService {
     tamanho: number = 10,
     busca?: string,
     status?: StatusPaciente,
-    ordemNome: 'asc' | 'desc' = 'asc'
+    direcao: 'asc' | 'desc' = 'asc',
+    campo: CampoOrdenacaoPaciente = 'nome'
   ): Observable<IPacienteResponse | null> {
-    let parametros = `?page=${pagina}&size=${tamanho}&sort=nome,${ordemNome}&sort=idPaciente,asc`;
+    let parametros = `?page=${pagina}&size=${tamanho}&sort=${campo},${direcao}&sort=idPaciente,asc`;
 
     if (busca) {
       parametros += `&busca=${encodeURIComponent(busca)}`;

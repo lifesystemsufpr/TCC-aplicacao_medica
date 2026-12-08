@@ -93,16 +93,16 @@
       <table class="tabela">
         <thead class="tabela-cabecalho">
           <tr>
-            <th scope="col" [attr.aria-sort]="ordemNome() === 'asc' ? 'ascending' : 'descending'">
-              <button type="button" class="ordenar-nome" (click)="alternarOrdemNome()"
-                [attr.aria-label]="ordemNome() === 'asc' ? 'Ordenar nome de Z a A' : 'Ordenar nome de A a Z'">
-                Nome <span aria-hidden="true">{{ ordemNome() === 'asc' ? '↑' : '↓' }}</span>
-              </button>
-            </th>
-            <th>Prontuário</th>
-            <th>Idade</th>
-            <th>Status</th>
-            <th>Data da última consulta</th>
+            @for (coluna of colunas; track coluna.campo) {
+              <th scope="col" [attr.aria-sort]="campoOrdem() === coluna.campo
+                ? (direcao() === 'asc' ? 'ascending' : 'descending') : null">
+                <button type="button" class="ordenar-coluna" (click)="ordenar(coluna.campo)"
+                  [attr.aria-label]="'Ordenar por ' + coluna.titulo">
+                  {{ coluna.titulo }}
+                  <span aria-hidden="true">{{ campoOrdem() === coluna.campo ? (direcao() === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                </button>
+              </th>
+            }
             <th></th>
           </tr>
         </thead>

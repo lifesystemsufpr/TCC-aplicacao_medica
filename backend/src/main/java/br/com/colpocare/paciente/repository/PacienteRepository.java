@@ -8,34 +8,31 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface PacienteRepository extends JpaRepository<Paciente, Integer> {
 
-        @Query("""
-            SELECT p
+    interface LinhaListagem {
+        Paciente getPaciente();
+        LocalDateTime getUltimaConsulta();
+    }
+
+    String FILTRO_LISTAGEM = """
             FROM Paciente p
             WHERE p.ativo = true
-              AND (LOWER(p.nome) LIKE LOWER(CONCAT('%', :busca, '%'))
-               OR LOWER(p.prontuario) LIKE LOWER(CONCAT('%', :busca, '%')))
-            """)
-    Page<Paciente> buscarPorNomeOuProntuarioAtivos(
-            @Param("busca") String busca,
-            Pageable pageable
-    );
+              AND (:status IS NULL OR p.status = :status)
+              AND (:busca IS NULL OR LOWER(p.nome) LIKE LOWER(CONCAT('%', :busca, '%'))
+                   OR LOWER(p.prontuario) LIKE LOWER(CONCAT('%', :busca, '%')))
+            """;
 
-    Page<Paciente> findByStatusAndAtivoTrue(
-            StatusPaciente status,
-            Pageable pageable
-    );
-
-    Page<Paciente> findByStatusAndNomeContainingIgnoreCaseAndAtivoTrue(
-            StatusPaciente status,
-            String nome,
-            Pageable pageable
-    );
-
-    Page<Paciente> findByAtivoTrue(Pageable pageable);
+    @Query(value = """
+            SELECT p AS paciente,
+                   (SELECT MAX(c.dataHora) FROM Consulta c WHERE c.paciente = p) AS ultimaConsulta
+            """ + FILTRO_LISTAGEM, countQuery = "SELECT COUNT(p) " + FILTRO_LISTAGEM)
+    Page<LinhaListagem> listarAtivos(@Param("busca") String busca,
+                                     @Param("status") StatusPaciente status,
+                                     Pageable pageable);
 
     Optional<Paciente> findByIdPacienteAndAtivoTrue(Integer idPaciente);
 

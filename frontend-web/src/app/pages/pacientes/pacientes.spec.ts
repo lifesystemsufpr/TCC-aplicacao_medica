@@ -61,7 +61,7 @@ describe('Pacientes', () => {
   });
 
   it('deve carregar a primeira página de pacientes', () => {
-    expect(pacientesServiceMock.listar).toHaveBeenCalledWith(0, 10, '', undefined, 'asc');
+    expect(pacientesServiceMock.listar).toHaveBeenCalledWith(0, 10, '', undefined, 'asc', 'nome');
   });
 
   it('deve voltar ao início ao ordenar e manter a ordem nas próximas páginas', () => {
@@ -77,12 +77,25 @@ describe('Pacientes', () => {
     botao.click();
     fixture.detectChanges();
     expect(botao.parentElement?.getAttribute('aria-sort')).toBe('descending');
-    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, 'Maria', 'ALTA', 'desc');
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, 'Maria', 'ALTA', 'desc', 'nome');
 
     component.proximaPagina();
-    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(1, 10, 'Maria', 'ALTA', 'desc');
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(1, 10, 'Maria', 'ALTA', 'desc', 'nome');
     botao.click();
-    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, 'Maria', 'ALTA', 'asc');
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, 'Maria', 'ALTA', 'asc', 'nome');
+  });
+
+  it.each([
+    ['Prontuário', 'prontuario', 'asc', 'desc'],
+    ['Idade', 'dataNascimento', 'desc', 'asc'],
+    ['Status', 'status', 'asc', 'desc'],
+    ['Data da última consulta', 'ultimaConsulta', 'desc', 'asc'],
+  ])('ordena %s nos dois sentidos', (titulo, campo, primeira, segunda) => {
+    const botao = fixture.nativeElement.querySelector(`[aria-label="Ordenar por ${titulo}"]`);
+    botao.click();
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, '', undefined, primeira, campo);
+    botao.click();
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, '', undefined, segunda, campo);
   });
 
   it('deve iniciar com a lista vazia', () => {

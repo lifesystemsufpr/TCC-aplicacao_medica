@@ -1,7 +1,7 @@
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CampoBusca, Loading, CabecalhoPagina, IPaciente, StatusPaciente, StatusPacienteLabel, TipoUsuario, RodapeTabela, Exclusao } from '../../shared';
 import { MatIconModule } from '@angular/material/icon';
-import { PacientesService } from '../../services';
+import { CampoOrdenacaoPaciente, PacientesService } from '../../services';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -40,7 +40,15 @@ export class Pacientes implements OnInit, OnDestroy {
 
   filtroStatus = signal<StatusPaciente | null>(null);
 
-  readonly ordemNome = signal<'asc' | 'desc'>('asc');
+  readonly colunas = [
+    { campo: 'nome', titulo: 'Nome' },
+    { campo: 'prontuario', titulo: 'Prontuário' },
+    { campo: 'dataNascimento', titulo: 'Idade' },
+    { campo: 'status', titulo: 'Status' },
+    { campo: 'ultimaConsulta', titulo: 'Data da última consulta' },
+  ] as const;
+  readonly campoOrdem = signal<CampoOrdenacaoPaciente>('nome');
+  readonly direcao = signal<'asc' | 'desc'>('asc');
   private listagem?: Subscription;
 
   busca = signal('');
@@ -63,8 +71,13 @@ export class Pacientes implements OnInit, OnDestroy {
     if (this.tempoBusca) clearTimeout(this.tempoBusca);
   }
 
-  alternarOrdemNome() {
-    this.ordemNome.update(ordem => ordem === 'asc' ? 'desc' : 'asc');
+  ordenar(campo: CampoOrdenacaoPaciente) {
+    if (this.campoOrdem() === campo) {
+      this.direcao.update(atual => atual === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.campoOrdem.set(campo);
+      this.direcao.set(campo === 'ultimaConsulta' ? 'desc' : 'asc');
+    }
     this.listar(0);
   }
 
@@ -122,12 +135,17 @@ export class Pacientes implements OnInit, OnDestroy {
     this.loading.set(true);
 
     this.listagem?.unsubscribe();
+    // Idades crescentes correspondem a datas de nascimento decrescentes.
+    const direcaoApi = this.campoOrdem() === 'dataNascimento'
+      ? (this.direcao() === 'asc' ? 'desc' : 'asc')
+      : this.direcao();
     this.listagem = this.service.listar(
       pagina,
       10,
       this.busca(),
       this.filtroStatus() ?? undefined,
-      this.ordemNome()
+      direcaoApi,
+      this.campoOrdem()
     ).subscribe({
       next: (resposta) => {
         this.pacientes.set(resposta?.content ?? []);

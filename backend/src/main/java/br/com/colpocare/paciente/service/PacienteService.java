@@ -51,30 +51,9 @@ public class PacienteService {
             StatusPaciente status,
             Pageable pageable
     ) {
-        boolean possuiBusca = busca != null && !busca.trim().isEmpty();
-        Page<Paciente> pacientes;
-
-        if (possuiBusca && status != null) {
-            pacientes = repository.findByStatusAndNomeContainingIgnoreCaseAndAtivoTrue(
-                    status,
-                    busca.trim(),
-                    pageable
-            );
-        } else if (possuiBusca) {
-            pacientes = repository.buscarPorNomeOuProntuarioAtivos(
-                    busca.trim(),
-                    pageable
-            );
-        } else if (status != null) {
-            pacientes = repository.findByStatusAndAtivoTrue(
-                    status,
-                    pageable
-            );
-        } else {
-            pacientes = repository.findByAtivoTrue(pageable);
-        }
-
-        return pacientes.map(this::converterParaResponse);
+        String termo = busca == null || busca.isBlank() ? null : busca.trim();
+        return repository.listarAtivos(termo, status, pageable)
+                .map(linha -> converterParaResponse(linha.getPaciente(), linha.getUltimaConsulta()));
     }
 
     public PacienteDetalhadoResponseDTO buscarPorId(Integer id) {
@@ -293,19 +272,23 @@ public class PacienteService {
     }
 
     private PacienteResponseDTO converterParaResponse(Paciente paciente) {
-        int idade = Period.between(
-                paciente.getDataNascimento(),
-                LocalDate.now()
-        ).getYears();
-
-        boolean grupoPrioritario = idade >= 25 && idade <= 64;
-
         LocalDateTime ultimaConsultaData = consultaRepository
                 .findFirstByPaciente_IdPacienteOrderByDataHoraDesc(
                         paciente.getIdPaciente()
                 )
                 .map(Consulta::getDataHora)
                 .orElse(null);
+
+        return converterParaResponse(paciente, ultimaConsultaData);
+    }
+
+    private PacienteResponseDTO converterParaResponse(Paciente paciente, LocalDateTime ultimaConsultaData) {
+        int idade = Period.between(
+                paciente.getDataNascimento(),
+                LocalDate.now()
+        ).getYears();
+
+        boolean grupoPrioritario = idade >= 25 && idade <= 64;
 
         return PacienteResponseDTO.builder()
                 .idPaciente(paciente.getIdPaciente())
