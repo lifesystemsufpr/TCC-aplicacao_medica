@@ -904,10 +904,18 @@
             </div>
           }
           @for (evento of eventos(); track evento.tipo + evento.id) {
-            <button type="button" class="acompanhamento-item evento-historico" (click)="evento.abrir()">
-              <span>{{ evento.tipo }}</span>
-              <span>{{ evento.data | date:(evento.tipo === 'Consulta' ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy') }}</span>
-              <span>{{ evento.profissional }}</span>
+            <button type="button" class="acompanhamento-item evento-historico"
+              [class.item-alterado]="evento.destaque" (click)="evento.abrir()">
+              <span class="item-container">
+                <span class="container-elemento" aria-hidden="true"></span>
+                <span class="container-info">
+                  <span class="info-titulo">{{ evento.data | date:(evento.tipo === 'Consulta' ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy') }}</span>
+                  <span class="info-subtitulo">{{ evento.profissional }}</span>
+                </span>
+                <span class="container-dado">
+                  <span class="dado-titulo">{{ evento.tipo }}</span>
+                </span>
+              </span>
               <mat-icon>chevron_right</mat-icon>
             </button>
           } @empty {

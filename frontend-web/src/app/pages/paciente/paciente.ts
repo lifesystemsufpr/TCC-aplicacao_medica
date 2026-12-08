@@ -48,6 +48,7 @@ interface EventoHistorico {
   id: number;
   data: string;
   profissional: string;
+  destaque: boolean;
   abrir: () => void;
 }
 
@@ -197,22 +198,27 @@ export class Paciente {
       this.eventos.set([
         ...resultado.consultas.map(c => ({
           tipo: 'Consulta', id: c.idConsulta, data: c.dataHora, profissional: c.nomeMedico,
+          destaque: false,
           abrir: () => this.abrirPopupConsulta('visualizar', c),
         })),
         ...resultado.citologias.map(c => ({
           tipo: 'Citologia', id: c.idExame, data: c.dataRegistro, profissional: c.nomeMedico,
+          destaque: c.resultado !== ResultadoCitologia.NILM,
           abrir: () => this.abrirPopupCitologia('visualizar', c),
         })),
         ...resultado.pcrs.map(p => ({
           tipo: 'PCR DNA HPV', id: p.idExame, data: p.dataRegistro, profissional: p.nomeMedico,
+          destaque: p.resultado !== ResultadoPCR.NEGATIVO,
           abrir: () => this.abrirPopupPCR('visualizar', p),
         })),
         ...resultado.colposcopias.map(c => ({
           tipo: 'Colposcopia', id: c.idColposcopia, data: c.dataRegistro, profissional: c.nomeMedico,
+          destaque: Boolean(c.grauLesao),
           abrir: () => this.abrirPopupColposcopia('visualizar', c),
         })),
         ...resultado.procedimentos.map(p => ({
           tipo: 'Procedimento', id: p.idProcedimento, data: p.dataRegistro, profissional: p.nomeMedico,
+          destaque: Boolean(p.resultado),
           abrir: () => this.abrirPopupProcedimento('visualizar', p),
         })),
       ].sort((a, b) => b.data.localeCompare(a.data) || a.tipo.localeCompare(b.tipo) || a.id - b.id));
