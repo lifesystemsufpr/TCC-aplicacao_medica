@@ -40,9 +40,10 @@ export class PacientesService {
     pagina: number = 0,
     tamanho: number = 10,
     busca?: string,
-    status?: StatusPaciente
+    status?: StatusPaciente,
+    ordemNome: 'asc' | 'desc' = 'asc'
   ): Observable<IPacienteResponse | null> {
-    let parametros = `?page=${pagina}&size=${tamanho}`;
+    let parametros = `?page=${pagina}&size=${tamanho}&sort=nome,${ordemNome}&sort=idPaciente,asc`;
 
     if (busca) {
       parametros += `&busca=${encodeURIComponent(busca)}`;

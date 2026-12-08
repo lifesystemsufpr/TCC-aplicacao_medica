@@ -61,7 +61,28 @@ describe('Pacientes', () => {
   });
 
   it('deve carregar a primeira página de pacientes', () => {
-    expect(pacientesServiceMock.listar).toHaveBeenCalledWith(0, 10, '', undefined);
+    expect(pacientesServiceMock.listar).toHaveBeenCalledWith(0, 10, '', undefined, 'asc');
+  });
+
+  it('deve voltar ao início ao ordenar e manter a ordem nas próximas páginas', () => {
+    pacientesServiceMock.listar.mockImplementation((pagina: number) => of({
+      content: [],
+      page: { number: pagina, totalPages: 3, totalElements: 22 },
+    }));
+    component.busca.set('Maria');
+    component.filtrarPorTipo(component.StatusPaciente.ALTA);
+    component.proximaPagina();
+
+    const botao = fixture.nativeElement.querySelector('th button') as HTMLButtonElement;
+    botao.click();
+    fixture.detectChanges();
+    expect(botao.parentElement?.getAttribute('aria-sort')).toBe('descending');
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, 'Maria', 'ALTA', 'desc');
+
+    component.proximaPagina();
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(1, 10, 'Maria', 'ALTA', 'desc');
+    botao.click();
+    expect(pacientesServiceMock.listar).toHaveBeenLastCalledWith(0, 10, 'Maria', 'ALTA', 'asc');
   });
 
   it('deve iniciar com a lista vazia', () => {

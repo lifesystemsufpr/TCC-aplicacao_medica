@@ -157,6 +157,16 @@
           width: 10%;
         }
   
+        .ordenar-nome {
+          background: transparent;
+          border: 0;
+          color: inherit;
+          cursor: pointer;
+          font: inherit;
+          padding: 0;
+          text-transform: inherit;
+        }
+
         .tabela-cabecalho {
           background-color: var(--cor-card-detalhe);
   

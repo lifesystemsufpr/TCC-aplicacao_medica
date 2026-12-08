@@ -1,10 +1,11 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CampoBusca, Loading, CabecalhoPagina, IPaciente, StatusPaciente, StatusPacienteLabel, TipoUsuario, RodapeTabela, Exclusao } from '../../shared';
 import { MatIconModule } from '@angular/material/icon';
 import { PacientesService } from '../../services';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { Subscription } from 'rxjs';
 import { DatePipe } from '@angular/common';
 
 @Component({
@@ -21,7 +22,7 @@ import { DatePipe } from '@angular/common';
   templateUrl: './pacientes.html',
   styleUrl: './pacientes.scss',
 })
-export class Pacientes implements OnInit {
+export class Pacientes implements OnInit, OnDestroy {
   private service = inject(PacientesService);
   private readonly authService = inject(AuthService);
 
@@ -39,6 +40,9 @@ export class Pacientes implements OnInit {
 
   filtroStatus = signal<StatusPaciente | null>(null);
 
+  readonly ordemNome = signal<'asc' | 'desc'>('asc');
+  private listagem?: Subscription;
+
   busca = signal('');
   paginaAtual = signal(0);
   totalPaginas = signal(0);
@@ -52,6 +56,16 @@ export class Pacientes implements OnInit {
     this.listar();
 
     this.tipoUsuarioLogado.set(this.authService.getTipoUsuario());
+  }
+
+  ngOnDestroy() {
+    this.listagem?.unsubscribe();
+    if (this.tempoBusca) clearTimeout(this.tempoBusca);
+  }
+
+  alternarOrdemNome() {
+    this.ordemNome.update(ordem => ordem === 'asc' ? 'desc' : 'asc');
+    this.listar(0);
   }
 
   filtrarPorTipo(tipo: StatusPaciente | null) {
@@ -107,11 +121,13 @@ export class Pacientes implements OnInit {
   listar(pagina: number = 0) {
     this.loading.set(true);
 
-    this.service.listar(
+    this.listagem?.unsubscribe();
+    this.listagem = this.service.listar(
       pagina,
       10,
       this.busca(),
-      this.filtroStatus() ?? undefined
+      this.filtroStatus() ?? undefined,
+      this.ordemNome()
     ).subscribe({
       next: (resposta) => {
         this.pacientes.set(resposta?.content ?? []);
