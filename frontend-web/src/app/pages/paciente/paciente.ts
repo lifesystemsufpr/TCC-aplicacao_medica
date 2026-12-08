@@ -41,14 +41,23 @@ import { MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { IPacienteCompletoResponse } from '../../shared/models/IPacienteCompletoResponse';
 import { MatIconModule } from '@angular/material/icon';
-import { of, switchMap } from 'rxjs';
+import { catchError, forkJoin, Observable, of, Subscription, switchMap } from 'rxjs';
+
+interface EventoHistorico {
+  tipo: string;
+  id: number;
+  data: string;
+  profissional: string;
+  abrir: () => void;
+}
 
 enum SecaoAcompanhamento {
   CONSULTAS = 'consultas',
   CITOLOGIAS = 'citologias',
   PCR = 'pcr',
   COLPOSCOPIAS = 'colposcopias',
-  PROCEDIMENTOS = 'procedimentos'
+  PROCEDIMENTOS = 'procedimentos',
+  TODOS = 'todos'
 }
 
 @Component({
@@ -153,6 +162,64 @@ export class Paciente {
   
   procedimentos = signal<IProcedimentoResponse[]>([]);
   ResultadoProcedimentoLabel = ResultadoProcedimentoLabel;
+
+  readonly carregandoTodos = signal(false);
+  readonly falhasHistorico = signal<string[]>([]);
+  private buscaTodos?: Subscription;
+
+  readonly eventos = signal<EventoHistorico[]>([]);
+
+  ngOnDestroy() {
+    this.buscaTodos?.unsubscribe();
+  }
+
+  listarTodos() {
+    const id = this.paciente()?.idPaciente;
+    if (!id) return;
+
+    this.buscaTodos?.unsubscribe();
+    this.carregandoTodos.set(true);
+    const falhas: string[] = [];
+    function carregar<T>(tipo: string, requisicao: Observable<T[]>) {
+      return requisicao.pipe(catchError(() => {
+        falhas.push(tipo);
+        return of<T[]>([]);
+      }));
+    }
+
+    this.buscaTodos = forkJoin({
+      consultas: carregar('Consultas', this.serviceConsultas.listar(id)),
+      citologias: carregar('Citologias', this.serviceCitologia.listar(id)),
+      pcrs: carregar('PCR DNA HPV', this.servicePCR.listar(id)),
+      colposcopias: carregar('Colposcopias', this.serviceColposcopia.listar(id)),
+      procedimentos: carregar('Procedimentos', this.serviceProcedimento.listar(id)),
+    }).subscribe(resultado => {
+      this.eventos.set([
+        ...resultado.consultas.map(c => ({
+          tipo: 'Consulta', id: c.idConsulta, data: c.dataHora, profissional: c.nomeMedico,
+          abrir: () => this.abrirPopupConsulta('visualizar', c),
+        })),
+        ...resultado.citologias.map(c => ({
+          tipo: 'Citologia', id: c.idExame, data: c.dataRegistro, profissional: c.nomeMedico,
+          abrir: () => this.abrirPopupCitologia('visualizar', c),
+        })),
+        ...resultado.pcrs.map(p => ({
+          tipo: 'PCR DNA HPV', id: p.idExame, data: p.dataRegistro, profissional: p.nomeMedico,
+          abrir: () => this.abrirPopupPCR('visualizar', p),
+        })),
+        ...resultado.colposcopias.map(c => ({
+          tipo: 'Colposcopia', id: c.idColposcopia, data: c.dataRegistro, profissional: c.nomeMedico,
+          abrir: () => this.abrirPopupColposcopia('visualizar', c),
+        })),
+        ...resultado.procedimentos.map(p => ({
+          tipo: 'Procedimento', id: p.idProcedimento, data: p.dataRegistro, profissional: p.nomeMedico,
+          abrir: () => this.abrirPopupProcedimento('visualizar', p),
+        })),
+      ].sort((a, b) => b.data.localeCompare(a.data) || a.tipo.localeCompare(b.tipo) || a.id - b.id));
+      this.falhasHistorico.set(falhas);
+      this.carregandoTodos.set(false);
+    });
+  }
 
   ngOnInit() {
     const idPaciente = Number(
@@ -501,9 +568,13 @@ export class Paciente {
   }
 
   selecionarSecao(secao: SecaoAcompanhamento) {
+    this.buscaTodos?.unsubscribe();
     this.secaoSelecionada = secao;
 
     switch (secao) {
+      case SecaoAcompanhamento.TODOS:
+        this.listarTodos();
+        break;
       case SecaoAcompanhamento.CONSULTAS:
         this.listarConsultas();
         break;
@@ -701,6 +772,8 @@ export class Paciente {
   }
 
   listarCitologias() {
+    if (this.secaoSelecionada === SecaoAcompanhamento.TODOS) return this.listarTodos();
+
     this.loading.set(true);
 
     const idPaciente = this.paciente()?.idPaciente;
@@ -729,6 +802,8 @@ export class Paciente {
   }
 
   listarPCRs() {
+    if (this.secaoSelecionada === SecaoAcompanhamento.TODOS) return this.listarTodos();
+
     this.loading.set(true);
 
     const idPaciente = this.paciente()?.idPaciente;
@@ -757,6 +832,8 @@ export class Paciente {
   }
 
   listarColposcopias() {
+    if (this.secaoSelecionada === SecaoAcompanhamento.TODOS) return this.listarTodos();
+
     this.loading.set(true);
 
     const idPaciente = this.paciente()?.idPaciente;
@@ -785,6 +862,8 @@ export class Paciente {
   }
 
   listarProcedimentos() {
+    if (this.secaoSelecionada === SecaoAcompanhamento.TODOS) return this.listarTodos();
+
     this.loading.set(true);
 
     const idPaciente = this.paciente()?.idPaciente;

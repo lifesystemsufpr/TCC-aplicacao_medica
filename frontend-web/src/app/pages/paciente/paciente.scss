@@ -725,6 +725,7 @@
       padding: 10px 20px;
 
       .nav-secao {
+        flex-wrap: wrap;
         display: flex;
         gap: 10px;
 
@@ -788,6 +789,20 @@
       overflow-y: auto;
       scrollbar-width: thin;
       
+      .aviso-historico {
+        padding: 10px 25px;
+        button { margin-inline-start: 0.5rem; }
+      }
+
+      .evento-historico {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        span { flex: 1; }
+      }
+
       .acompanhamento-item {
         display: flex;
         align-items: center;

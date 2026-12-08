@@ -6,14 +6,11 @@ import { TipoUsuario } from './shared';
 import { Login } from './features/auth/login/login';
 import { AppLayout } from './layout/app-layout/app-layout';
 
-import { 
-  Dashboard, 
-  Perfil, 
-  Pacientes, 
-  Paciente, 
-  Profissionais, 
-  NovoPaciente 
-} from './pages';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Perfil } from './pages/perfil/perfil';
+import { Pacientes } from './pages/pacientes/pacientes';
+import { Profissionais } from './pages/profissionais/profissionais';
+import { NovoPaciente } from './pages/novo-paciente/novo-paciente';
 
 export const routes: Routes = [
   {
@@ -62,7 +59,7 @@ export const routes: Routes = [
 
       { 
         path: 'pacientes/:id', 
-        component: Paciente,
+        loadComponent: () => import('./pages/paciente/paciente').then(m => m.Paciente),
         data: {
           roles: [
             TipoUsuario.ADMINISTRADOR, 
