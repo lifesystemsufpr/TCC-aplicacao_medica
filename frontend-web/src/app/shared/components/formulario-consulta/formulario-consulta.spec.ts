@@ -62,6 +62,23 @@ describe('FormularioConsulta', () => {
     expect(component.consulta.idPaciente).toBe(1);
   });
 
+  it('deve enviar a data e hora local de abertura da nova consulta', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 0, 31, 0, 5, 7));
+      const novaConsulta = TestBed.createComponent(FormularioConsulta).componentInstance;
+      const emitir = vi.spyOn(novaConsulta.salvarFormulario, 'emit');
+
+      novaConsulta.salvar({ form: { valid: true } } as NgForm);
+
+      expect(emitir).toHaveBeenCalledWith(expect.objectContaining({
+        consulta: expect.objectContaining({ dataHora: '2026-01-31T00:05:07' }),
+      }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('deve fechar o diálogo ao cancelar', () => {
     component.cancelar();
 

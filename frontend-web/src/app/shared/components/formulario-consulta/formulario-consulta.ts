@@ -67,7 +67,6 @@ export class FormularioConsulta {
 
   private obterDataHoraLocal(): string {
   const agora = new Date();
-  agora.setMonth(agora.getMonth() - 3);
 
   const data = [
     agora.getFullYear(),
