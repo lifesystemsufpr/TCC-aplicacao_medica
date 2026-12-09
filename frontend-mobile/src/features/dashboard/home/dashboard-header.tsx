@@ -6,7 +6,8 @@ import { ThemedText } from "@/components/shared/themed-text";
 import { FontFamilies, Spacing, Theme, Typography } from "@/constants/theme";
 import { logout } from "@/features/auth/auth-session";
 
-import { doctor } from "./mocks";
+import { fetchProfile } from "../services/indicators-api";
+import { useRequest } from "./use-request";
 
 export type DashboardTab = "today" | "indicators";
 
@@ -15,7 +16,30 @@ const tabs: { id: DashboardTab; label: string }[] = [
   { id: "indicators", label: "Exames" },
 ];
 
-// Cabeçalho fixo: só o conteúdo da aba rola por baixo dele.
+const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const months = [
+  "jan",
+  "fev",
+  "mar",
+  "abr",
+  "mai",
+  "jun",
+  "jul",
+  "ago",
+  "set",
+  "out",
+  "nov",
+  "dez",
+];
+
+// Data de hoje no formato do cabeçalho: "Seg, 30 nov".
+function formatToday() {
+  const today = new Date();
+  return `${weekdays[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]}`;
+}
+
+// Cabeçalho fixo: só o conteúdo da aba rola por baixo dele. Mostra a data de
+// hoje e o nome e o CRM de quem está logado.
 export function DashboardHeader({
   tab,
   onChangeTab,
@@ -23,16 +47,20 @@ export function DashboardHeader({
   tab: DashboardTab;
   onChangeTab: (tab: DashboardTab) => void;
 }) {
+  const profile = useRequest(fetchProfile);
+
   return (
     <View style={styles.container}>
       <View style={styles.top}>
         <View>
           <ThemedText type="small" themeColor="textSecondary">
-            {doctor.date}
+            {formatToday()}
           </ThemedText>
-          <ThemedText style={styles.name}>{doctor.name}</ThemedText>
+          <ThemedText style={styles.name}>
+            {profile.data?.nome ?? "—"}
+          </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {doctor.crm}
+            {profile.data ? `CRM ${profile.data.crm}` : " "}
           </ThemedText>
         </View>
         <PillButton

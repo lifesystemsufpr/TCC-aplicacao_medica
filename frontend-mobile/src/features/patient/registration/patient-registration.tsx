@@ -38,12 +38,15 @@ export function PatientRegistration() {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Etapa em que a usuária já mexeu: só nela aparece o que ainda falta.
+  const [touchedStep, setTouchedStep] = useState(0);
 
   const update = <Key extends keyof PatientForm>(
     key: Key,
     value: PatientForm[Key],
   ) => {
     setError("");
+    setTouchedStep(step);
     setForm((current) => ({ ...current, [key]: value }));
   };
 
@@ -128,6 +131,15 @@ export function PatientRegistration() {
     }
   }
 
+  // Como na web, o botão só fica ativo com a etapa válida (na revisão, com o
+  // cadastro inteiro válido).
+  const pending =
+    step < totalSteps
+      ? validateStep(step, form)
+      : (validateForm(form)?.error ?? null);
+  const blocked = isSubmitting || Boolean(pending);
+  const message = error || (touchedStep === step && pending) || "";
+
   const buttonLabel = isSubmitting
     ? "Cadastrando..."
     : step === totalSteps
@@ -169,25 +181,25 @@ export function PatientRegistration() {
           </ScrollView>
 
           <View style={styles.footer}>
-            {error ? (
+            {message ? (
               <ThemedText
                 themeColor="error"
                 type="small"
                 accessibilityLiveRegion="polite"
                 style={styles.error}
               >
-                {error}
+                {message}
               </ThemedText>
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: isSubmitting }}
-              disabled={isSubmitting}
+              accessibilityState={{ disabled: blocked }}
+              disabled={blocked}
               onPress={handleContinue}
               style={({ pressed }) => [
                 styles.continue,
                 pressed && styles.pressed,
-                isSubmitting && styles.disabled,
+                blocked && styles.disabled,
               ]}
             >
               <ThemedText type="button" themeColor="textPrimaryLight">

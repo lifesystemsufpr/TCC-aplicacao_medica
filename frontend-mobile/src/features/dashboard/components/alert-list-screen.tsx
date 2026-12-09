@@ -29,7 +29,7 @@ type AlertListScreenProps = {
   footer?: ReactNode;
   description: string;
   alerts: DashboardAlert[];
-  totalPatients: number;
+  totalPatients: number | null;
   error: string;
   isLoading: boolean;
 };
@@ -50,7 +50,7 @@ export function AlertListScreen({
     ? ((alerts.length / totalPatients) * 100).toLocaleString("pt-BR", {
         maximumFractionDigits: 1,
       })
-    : "0";
+    : "—";
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
