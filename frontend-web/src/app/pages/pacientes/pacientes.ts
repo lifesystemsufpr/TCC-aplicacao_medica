@@ -1,5 +1,15 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CampoBusca, Loading, CabecalhoPagina, IPaciente, StatusPaciente, StatusPacienteLabel, TipoUsuario, RodapeTabela, Exclusao } from '../../shared';
+import {
+  CampoBusca,
+  Loading,
+  CabecalhoPagina,
+  IPaciente,
+  StatusPaciente,
+  StatusPacienteLabel,
+  TipoUsuario,
+  RodapeTabela,
+  Exclusao,
+} from '../../shared';
 import { MatIconModule } from '@angular/material/icon';
 import { PacientesService } from '../../services';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,8 +26,8 @@ import { DatePipe } from '@angular/common';
     MatIconModule,
     RodapeTabela,
     RouterLink,
-    DatePipe
-],
+    DatePipe,
+  ],
   templateUrl: './pacientes.html',
   styleUrl: './pacientes.scss',
 })
@@ -92,12 +102,13 @@ export class Pacientes implements OnInit {
         nome: paciente.nome,
         tipoInformacao: 'Prontuário',
         informacao: paciente.prontuario,
-        mensagem: 'Todo o histórico da paciente será excluído, incluindo: consultas, citologias, PCR DNA HPV, colposcopias e procedimentos. Esta ação não pode ser desfeita.',
-        textoConfirmar: 'paciente'
-      }
+        mensagem:
+          'Todo o histórico do paciente será preservado, incluindo consultas, citologias, exames de PCR DNA HPV, colposcopias e procedimentos. Esta ação não pode ser desfeita.',
+        textoConfirmar: 'paciente',
+      },
     });
 
-    dialogRef.afterClosed().subscribe(confirmou => {
+    dialogRef.afterClosed().subscribe((confirmou) => {
       if (confirmou) {
         this.deletar();
       }
@@ -107,12 +118,7 @@ export class Pacientes implements OnInit {
   listar(pagina: number = 0) {
     this.loading.set(true);
 
-    this.service.listar(
-      pagina,
-      10,
-      this.busca(),
-      this.filtroStatus() ?? undefined
-    ).subscribe({
+    this.service.listar(pagina, 10, this.busca(), this.filtroStatus() ?? undefined).subscribe({
       next: (resposta) => {
         this.pacientes.set(resposta?.content ?? []);
         this.paginaAtual.set(resposta?.page.number ?? 0);
@@ -123,7 +129,7 @@ export class Pacientes implements OnInit {
       error: (erro) => {
         console.error('Erro ao buscar pacientes:', erro);
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -145,13 +151,13 @@ export class Pacientes implements OnInit {
         if (erro.status === 404) {
           alert('Paciente não encontrado.');
         } else if (erro.status === 500) {
-          alert('Erro interno ao excluir o paciente.');
+          alert('Erro interno ao inativar o paciente.');
         } else {
-          alert('Erro inesperado ao excluir o paciente.');
+          alert('Erro inesperado ao inativar o paciente.');
         }
 
         this.loading.set(false);
-      }
+      },
     });
   }
 }

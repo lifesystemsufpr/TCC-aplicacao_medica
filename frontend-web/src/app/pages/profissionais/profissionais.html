@@ -1,14 +1,12 @@
 @if (loading()) {
-  <app-loading></app-loading>
+<app-loading></app-loading>
 }
 
 <section class="pagina">
   <div class="cabecalho">
-    <app-cabecalho-pagina
-      titulo="Profissionais"
-      [subtitulo]="totalProfissionais() + ' profissionais cadastrados'">
+    <app-cabecalho-pagina titulo="Profissionais" [subtitulo]="totalProfissionais() + ' profissionais cadastrados'">
     </app-cabecalho-pagina>
-    
+
     <button class="botao-adicionar" type="button" (click)="abrirFormulario()">
       <mat-icon>add</mat-icon>
       Adicionar profissional
@@ -16,9 +14,7 @@
   </div>
 
   <div class="corpo">
-    <app-campo-busca
-      placeholder="Buscar por nome, CRM ou e-mail"
-      (buscaChange)="buscar($event)">
+    <app-campo-busca placeholder="Buscar por nome, CRM ou e-mail" (buscaChange)="buscar($event)">
     </app-campo-busca>
 
     <div class="divisoria-busca"></div>
@@ -28,34 +24,22 @@
         <span class="filtro-titulo">Tipo de usuário</span>
 
         <div class="filtro-opcoes">
-          <button
-            class="filtro-opcao"
-            type="button"
-            [class.filtro-ativo]="filtroTipo() === null"
+          <button class="filtro-opcao" type="button" [class.filtro-ativo]="filtroTipo() === null"
             (click)="filtrarPorTipo(null)">
             Todos
           </button>
-      
-          <button
-            class="filtro-opcao"
-            type="button"
-            [class.filtro-ativo]="filtroTipo() === TipoUsuario.MEDICO"
+
+          <button class="filtro-opcao" type="button" [class.filtro-ativo]="filtroTipo() === TipoUsuario.MEDICO"
             (click)="filtrarPorTipo(TipoUsuario.MEDICO)">
             {{ TipoUsuarioLabel[TipoUsuario.MEDICO] }}
           </button>
-      
-          <button
-            class="filtro-opcao"
-            type="button"
-            [class.filtro-ativo]="filtroTipo() === TipoUsuario.RESIDENTE"
+
+          <button class="filtro-opcao" type="button" [class.filtro-ativo]="filtroTipo() === TipoUsuario.RESIDENTE"
             (click)="filtrarPorTipo(TipoUsuario.RESIDENTE)">
             {{ TipoUsuarioLabel[TipoUsuario.RESIDENTE] }}
           </button>
-      
-          <button
-            class="filtro-opcao"
-            type="button"
-            [class.filtro-ativo]="filtroTipo() === TipoUsuario.ADMINISTRADOR"
+
+          <button class="filtro-opcao" type="button" [class.filtro-ativo]="filtroTipo() === TipoUsuario.ADMINISTRADOR"
             (click)="filtrarPorTipo(TipoUsuario.ADMINISTRADOR)">
             {{ TipoUsuarioLabel[TipoUsuario.ADMINISTRADOR] }}
           </button>
@@ -77,85 +61,67 @@
             <th></th>
           </tr>
         </thead>
-        
+
         <tbody class="tabela-corpo">
           @for (profissional of profissionais(); track profissional.idMedico) {
-            <tr class="corpo-item">
-              <td class="item-nome">
-                <div class="nome-container">
-                  <div
-                    class="nome-detalhe"
-                    [class.medico]="profissional.tipo === TipoUsuario.MEDICO"
-                    [class.residente]="profissional.tipo === TipoUsuario.RESIDENTE"
-                    [class.administrador]="profissional.tipo === TipoUsuario.ADMINISTRADOR">
-                  </div>
-
-                  {{ profissional.nome }}
-                </div>
-              </td>
-              <td>{{ profissional.crm }}</td>
-              <td>{{ profissional.especialidade }}</td>
-              <td>{{ profissional.email }}</td>
-              <td>
-                <div
-                  class="item-tipo"
-                  [class.medico]="profissional.tipo === TipoUsuario.MEDICO"
+          <tr class="corpo-item">
+            <td class="item-nome">
+              <div class="nome-container">
+                <div class="nome-detalhe" [class.medico]="profissional.tipo === TipoUsuario.MEDICO"
                   [class.residente]="profissional.tipo === TipoUsuario.RESIDENTE"
                   [class.administrador]="profissional.tipo === TipoUsuario.ADMINISTRADOR">
-                  {{ TipoUsuarioLabel[profissional.tipo] }}
                 </div>
-              </td>
-              <td class="item-acoes">
-                <div class="acoes-container">
-                  <button
-                    class="acao-botao botao-editar"
-                    type="button"
-                    (click)="editar(profissional)"
-                    aria-label="Editar profissional">
-                    <mat-icon>edit</mat-icon>
-                  </button>
 
-                  @if (
-                    profissionais().length > 1 &&
-                    profissional.idUsuario !== idUsuarioLogado
-                  ) {
-                    <button
-                      class="acao-botao botao-deletar"
-                      type="button"
-                      (click)="confirmarExclusao(profissional)"
-                      aria-label="Deletar profissional">
+                {{ profissional.nome }}
+              </div>
+            </td>
+            <td>{{ profissional.crm }}</td>
+            <td>{{ profissional.especialidade }}</td>
+            <td>{{ profissional.email }}</td>
+            <td>
+              <div class="item-tipo" [class.medico]="profissional.tipo === TipoUsuario.MEDICO"
+                [class.residente]="profissional.tipo === TipoUsuario.RESIDENTE"
+                [class.administrador]="profissional.tipo === TipoUsuario.ADMINISTRADOR">
+                {{ TipoUsuarioLabel[profissional.tipo] }}
+              </div>
+            </td>
+            <td class="item-acoes">
+              <div class="acoes-container">
+                <button class="acao-botao botao-editar" type="button" (click)="editar(profissional)"
+                  aria-label="Editar profissional">
+                  <mat-icon>edit</mat-icon>
+                </button>
 
-                      <mat-icon>delete</mat-icon>
+                @if (
+                profissionais().length > 1 &&
+                profissional.idUsuario !== idUsuarioLogado
+                ) {
+                <button class="acao-botao botao-deletar" type="button" (click)="confirmarExclusao(profissional)"
+                  aria-label="Inativar profissional">
 
-                    </button>
-                  }
-                </div>
-              </td>
-            </tr>
+                  <mat-icon>delete</mat-icon>
+
+                </button>
+                }
+              </div>
+            </td>
+          </tr>
           } @empty {
-            <tr>
-              <td class="sem-profissional" colspan="6">
-                Nenhum profissional encontrado.
-              </td>
-            </tr>
+          <tr>
+            <td class="sem-profissional" colspan="6">
+              Nenhum profissional encontrado.
+            </td>
+          </tr>
           }
         </tbody>
       </table>
     </div>
 
-    <app-rodape-tabela
-      [paginaAtual]="paginaAtual()"
-      [totalPaginas]="totalPaginas()"
-      [totalItens]="totalProfissionais()"
-      descricaoItens="profissionais"
-      detalheFiltro="tipo"
-      [filtroDescricao]="
+    <app-rodape-tabela [paginaAtual]="paginaAtual()" [totalPaginas]="totalPaginas()" [totalItens]="totalProfissionais()"
+      descricaoItens="profissionais" detalheFiltro="tipo" [filtroDescricao]="
         filtroTipo() === null
           ? 'Todos'
           : TipoUsuarioLabel[filtroTipo()!]
-      "
-      (paginaAnterior)="paginaAnterior()"
-      (proximaPagina)="proximaPagina()"
-    />
+      " (paginaAnterior)="paginaAnterior()" (proximaPagina)="proximaPagina()" />
   </div>
 </section>
