@@ -8,7 +8,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatListModule } from '@angular/material/list';
 
 import { PerfilService, ProfissionalService } from '../../services';
-import { IProfissional, TipoUsuario, TipoUsuarioLabel, Exclusao, Formulario, Loading, CabecalhoPagina, CampoBusca, RodapeTabela } from '../../shared';
+import {
+  IProfissional,
+  TipoUsuario,
+  TipoUsuarioLabel,
+  Exclusao,
+  Formulario,
+  Loading,
+  CabecalhoPagina,
+  CampoBusca,
+  RodapeTabela,
+} from '../../shared';
 
 @Component({
   selector: 'app-profissionais',
@@ -22,8 +32,8 @@ import { IProfissional, TipoUsuario, TipoUsuarioLabel, Exclusao, Formulario, Loa
     Loading,
     CabecalhoPagina,
     CampoBusca,
-    RodapeTabela
-],
+    RodapeTabela,
+  ],
 
   templateUrl: './profissionais.html',
   styleUrl: './profissionais.scss',
@@ -34,7 +44,7 @@ export class Profissionais implements OnInit {
 
   private dialog = inject(MatDialog);
   private tempoBusca: ReturnType<typeof setTimeout> | null = null;
-  
+
   profissionais = signal<IProfissional[]>([]);
 
   profissionalExcluindo: IProfissional | null = null;
@@ -61,7 +71,7 @@ export class Profissionais implements OnInit {
       },
       error: (erro) => {
         console.error('Erro ao buscar usuário logado:', erro);
-      }
+      },
     });
   }
 
@@ -93,12 +103,12 @@ export class Profissionais implements OnInit {
           especialidade: '',
           tipo: TipoUsuario.MEDICO,
           email: '',
-          senha: ''
-        }
-      }
+          senha: '',
+        },
+      },
     });
-    
-    dialogRef.componentInstance.salvarFormulario.subscribe(profissional => {
+
+    dialogRef.componentInstance.salvarFormulario.subscribe((profissional) => {
       this.loading.set(true);
 
       this.service.inserir(profissional).subscribe({
@@ -113,29 +123,20 @@ export class Profissionais implements OnInit {
 
           if (erro.status === 400) {
             if (erro.error?.errorCode === 'erro_validacao_campos') {
-              dialogRef.componentInstance.marcarErro(
-                'email',
-                'emailInvalido'
-              );
+              dialogRef.componentInstance.marcarErro('email', 'emailInvalido');
             }
           } else if (erro.status === 409) {
             if (erro.error?.message === 'E-mail já cadastrado por outro usuário.') {
-              dialogRef.componentInstance.marcarErro(
-                'email',
-                'emailConflito'
-              );
+              dialogRef.componentInstance.marcarErro('email', 'emailConflito');
             }
 
             if (erro.error?.message === 'CRM já cadastrado por outro profissional.') {
-              dialogRef.componentInstance.marcarErro(
-                'numeroCrm',
-                'crmConflito'
-              );
+              dialogRef.componentInstance.marcarErro('numeroCrm', 'crmConflito');
             }
           }
 
           this.loading.set(false);
-        }
+        },
       });
     });
   }
@@ -149,12 +150,13 @@ export class Profissionais implements OnInit {
         nome: profissional.nome,
         tipoInformacao: 'CRM',
         informacao: profissional.crm,
-        mensagem: 'O acesso do profissional será removido. Os registros já lançados por ele permanecem no histórico das pacientes.',
-        textoConfirmar: 'profissional'
-      }
+        mensagem:
+          'O acesso do profissional será removido. Os registros já lançados por ele permanecem no histórico das pacientes.',
+        textoConfirmar: 'profissional',
+      },
     });
 
-    dialogRef.afterClosed().subscribe(confirmou => {
+    dialogRef.afterClosed().subscribe((confirmou) => {
       if (confirmou) {
         this.deletar();
       }
@@ -176,12 +178,7 @@ export class Profissionais implements OnInit {
   listar(pagina: number = 0) {
     this.loading.set(true);
 
-    this.service.listar(
-      pagina,
-      10,
-      this.busca(),
-      this.filtroTipo() ?? undefined
-    ).subscribe({
+    this.service.listar(pagina, 10, this.busca(), this.filtroTipo() ?? undefined).subscribe({
       next: (resposta) => {
         this.profissionais.set(resposta?.content ?? []);
         this.paginaAtual.set(resposta?.page.number ?? 0);
@@ -192,7 +189,7 @@ export class Profissionais implements OnInit {
       error: (erro) => {
         console.error('Erro ao buscar profissionais:', erro);
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -207,18 +204,15 @@ export class Profissionais implements OnInit {
           especialidade: profissional.especialidade,
           tipo: profissional.tipo,
           email: profissional.email,
-          senha: ''
-        }
-      }
+          senha: '',
+        },
+      },
     });
-    
-    dialogRef.componentInstance.salvarFormulario.subscribe(dados => {
+
+    dialogRef.componentInstance.salvarFormulario.subscribe((dados) => {
       this.loading.set(true);
-      
-      this.service.atualizar(
-        profissional.idMedico,
-        dados
-      ).subscribe({
+
+      this.service.atualizar(profissional.idMedico, dados).subscribe({
         next: () => {
           dialogRef.close();
 
@@ -233,29 +227,20 @@ export class Profissionais implements OnInit {
 
           if (erro.status === 400) {
             if (erro.error?.errorCode === 'erro_validacao_campos') {
-              dialogRef.componentInstance.marcarErro(
-                'email',
-                'emailInvalido'
-              );
+              dialogRef.componentInstance.marcarErro('email', 'emailInvalido');
             }
           } else if (erro.status === 409) {
             if (erro.error?.message === 'E-mail já cadastrado por outro usuário.') {
-              dialogRef.componentInstance.marcarErro(
-                'email',
-                'emailConflito'
-              );
+              dialogRef.componentInstance.marcarErro('email', 'emailConflito');
             }
 
             if (erro.error?.message === 'CRM já cadastrado por outro profissional.') {
-              dialogRef.componentInstance.marcarErro(
-                'numeroCrm',
-                'crmConflito'
-              );
+              dialogRef.componentInstance.marcarErro('numeroCrm', 'crmConflito');
             }
           }
 
           this.loading.set(false);
-        }
+        },
       });
     });
   }
@@ -278,13 +263,13 @@ export class Profissionais implements OnInit {
         if (erro.status === 404) {
           alert('Profissional não encontrado.');
         } else if (erro.status === 500) {
-          alert('Erro interno ao excluir o profissional.');
+          alert('Erro interno ao inativar o profissional.');
         } else {
-          alert('Erro inesperado ao excluir o profissional.');
+          alert('Erro inesperado ao inativar o profissional.');
         }
 
         this.loading.set(false);
-      }
+      },
     });
   }
 }
